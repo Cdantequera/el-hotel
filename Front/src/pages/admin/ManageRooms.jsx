@@ -200,7 +200,7 @@ const ManageRooms = () => {
                     </div>
 
                     <div className="md:col-span-12 flex justify-end mt-4">
-                        <button type="submit" disabled={submitting} className="bg-gradient-to-r from-[#C5A572] to-[#b08d4e] text-black font-bold py-3 px-8 rounded-lg hover:shadow-[0_0_20px_rgba(197,165,114,0.4)] transition-all flex items-center">
+                        <button type="submit" disabled={submitting} className="bg-linear-to-r from-[#C5A572] to-[#b08d4e] text-black font-bold py-3 px-8 rounded-lg hover:shadow-[0_0_20px_rgba(197,165,114,0.4)] transition-all flex items-center">
                             {submitting ? <Loader2 className="animate-spin h-5 w-5 mr-2" /> : <CheckCircle className="h-5 w-5 mr-2" />}
                             {submitting ? "Guardando..." : "Guardar Habitación"}
                         </button>
@@ -239,7 +239,7 @@ const ManageRooms = () => {
                             <div className="absolute top-3 right-3 bg-black/80 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-[#C5A572] border border-[#C5A572]/20">
                                 Hab. {room.number}
                             </div>
-                            <div className="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/90 to-transparent p-4">
+                            <div className="absolute bottom-0 left-0 w-full bg-linear-to-t from-black/90 to-transparent p-4">
                                 <h3 className="font-serif font-bold text-lg text-white">{room.type}</h3>
                             </div>
                         </div>

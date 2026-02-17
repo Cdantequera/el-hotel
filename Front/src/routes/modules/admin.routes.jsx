@@ -7,12 +7,12 @@ import ManageRooms from '../../pages/admin/ManageRooms';
 export const adminRoutes = [
   {
     path: "/admin",
-    element: <AdminLayout />, // Layout padre con Sidebar
+    element: <AdminLayout />, 
     children: [
-      { path: "", element: <Navigate to="dashboard" replace /> }, // Redirige /admin a /admin/dashboard
+      { path: "", element: <Navigate to="dashboard" replace /> },
       { path: "dashboard", element: <Dashboard /> },
       { path: "rooms", element: <ManageRooms /> },
-      // Aquí agregaremos "bookings", "users" en el futuro
+      
     ]
   }
 ];

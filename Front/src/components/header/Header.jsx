@@ -37,23 +37,39 @@ const Header = () => {
 
   const handleLogout = async () => {
     try {
-      await axios.post("http://localhost:4000/api/v1/auth/logout");
+      // 1. Buscamos el token
+      const token = localStorage.getItem('token');
+      
+      // 2. Configuramos la petición para enviar la credencial
+      const config = {
+        headers: {
+          Authorization: token ? `Bearer ${token}` : ''
+        },
+        withCredentials: true // Clave para las cookies
+      };
+
+      // 3. Enviamos la petición con la configuración
+      await axios.post("http://localhost:4000/api/v1/auth/logout", {}, config);
     } catch (error) {
       console.error("Error logout:", error);
     } finally {
+      // 4. Limpiamos TODA la memoria local
       localStorage.removeItem("user");
+      localStorage.removeItem("token"); // ¡Súper importante borrar este también!
+      
+      // 5. Reseteamos la vista
       setUser(null);
       navigate("/login");
       setIsOpen(false);
     }
   };
 
-  // --- AQUÍ ESTÁN LOS ENLACES CORREGIDOS ---
+  // Enlaces públicos básicos
   const navItems = [
     { name: 'Inicio', path: '/' },
-    { name: 'Habitaciones', path: '/rooms' },   // Apunta a src/pages/Rooms.jsx
-    { name: 'Servicios', path: '/services' },   // Apunta a src/pages/Services.jsx
-    { name: 'Contacto', path: '/contact' },     // Apunta a src/pages/Contact.jsx
+    { name: 'Habitaciones', path: '/rooms' },   
+    { name: 'Servicios', path: '/services' },   
+    { name: 'Contacto', path: '/contact' },     
   ];
 
   return (
@@ -89,16 +105,27 @@ const Header = () => {
 
           {/* --- MENÚ ESCRITORIO --- */}
           <nav className="hidden md:flex items-center space-x-8">
+            {/* Enlaces Públicos */}
             {navItems.map((item) => {
                const isActive = location.pathname === item.path;
                return (
               <Link key={item.name} to={item.path} className={`relative text-xs font-bold tracking-widest uppercase transition-colors duration-300 group py-2 drop-shadow-md ${isActive ? 'text-[#C5A572]' : 'text-gray-200 hover:text-[#C5A572]'}`}>
                 {item.name}
-                {/* Línea dorada inferior si está activo */}
                 <span className={`absolute bottom-0 left-0 w-full h-2px bg-[#C5A572] transform origin-left transition-transform duration-300 ${isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}`}></span>
               </Link>
             )})}
             
+            {/* ENLACE MIS RESERVAS (Solo si está logueado) */}
+            {user && (
+              <Link 
+                to="/my-bookings" 
+                className={`relative text-xs font-bold tracking-widest uppercase transition-colors duration-300 group py-2 drop-shadow-md ${location.pathname === '/my-bookings' ? 'text-[#C5A572]' : 'text-gray-200 hover:text-[#C5A572]'}`}
+              >
+                Mis Reservas
+                <span className={`absolute bottom-0 left-0 w-full h-2px bg-[#C5A572] transform origin-left transition-transform duration-300 ${location.pathname === '/my-bookings' ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}`}></span>
+              </Link>
+            )}
+
             {/* SECCIÓN USUARIO / LOGIN */}
             <div className="pl-6 border-l border-gray-500/50 flex items-center space-x-4">
               {user ? (
@@ -137,7 +164,7 @@ const Header = () => {
         <div className="md:hidden absolute top-full left-0 w-full bg-black/95 border-t border-gray-800 shadow-xl backdrop-blur-xl h-screen">
           <div className="px-4 py-8 space-y-6">
             
-            {/* Links Móviles */}
+            {/* Links Móviles Públicos */}
             {navItems.map((item) => {
                const isActive = location.pathname === item.path;
                return (
@@ -150,6 +177,17 @@ const Header = () => {
                 {item.name}
               </Link>
             )})}
+
+            {/* ENLACE MIS RESERVAS MÓVIL (Solo si está logueado) */}
+            {user && (
+              <Link 
+                to="/my-bookings" 
+                className={`block text-center text-xl font-bold tracking-widest uppercase py-4 border-b border-gray-800 ${location.pathname === '/my-bookings' ? 'text-[#C5A572]' : 'text-gray-300'}`} 
+                onClick={() => setIsOpen(false)}
+              >
+                Mis Reservas
+              </Link>
+            )}
 
             {/* Usuario Móvil */}
             <div className="pt-8 flex flex-col items-center space-y-6">

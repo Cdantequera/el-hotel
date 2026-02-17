@@ -1,9 +1,8 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema } from "../../utils/validationSchema";
-import { Mail, Lock, Loader2 } from "lucide-react"; // Usamos iconos para diseño pro
+import { Mail, Lock, Loader2 } from "lucide-react"; 
 import axios from "axios";
-
 
 const inputClasses = `
   appearance-none relative block w-full px-3 py-3 pl-10 
@@ -15,7 +14,6 @@ const inputClasses = `
   focus:outline-none focus:ring-[#C5A572] focus:border-[#C5A572] focus:z-10 
   sm:text-sm transition-all duration-300
   
-  /* TRUCO PARA EL AUTO-RELLENO (Autofill) EN MODO OSCURO */
   [&:autofill]:shadow-[0_0_0_30px_black_inset_!important] 
   [&:autofill]:-webkit-text-fill-color:white
   dark:[&:autofill]:shadow-[0_0_0_30px_black_inset_!important] 
@@ -33,23 +31,20 @@ function LoginForm({ onLogin, onError }) {
 
   const onSubmit = async (data) => {
     try {
-      // 1. Petición REAL al Backend
       const response = await axios.post("http://localhost:4000/api/v1/auth/login", {
         email: data.email,
         password: data.password
       }, {
-        withCredentials: true // Importante para recibir la cookie
+        withCredentials: true 
       });
 
       if (response.data.ok) {
-        // 2. Login Exitoso
-        onLogin(response.data.user);
+        // CORRECCIÓN CRÍTICA: Pasamos response.data completo (que trae .user y .token)
+        onLogin(response.data);
       }
 
     } catch (error) {
       console.error("Error login:", error);
-      
-      // 3. Manejo de errores real
       const message = error.response?.data?.message || "Error al conectar con el servidor";
       if (onError) onError(message);
     }
@@ -58,7 +53,6 @@ function LoginForm({ onLogin, onError }) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
       
-      {/* --- CAMPO EMAIL --- */}
       <div className="space-y-1">
         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
           Correo Electrónico
@@ -79,7 +73,6 @@ function LoginForm({ onLogin, onError }) {
         )}
       </div>
 
-      {/* --- CAMPO PASSWORD --- */}
       <div className="space-y-1">
         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
           Contraseña
@@ -100,7 +93,6 @@ function LoginForm({ onLogin, onError }) {
         )}
       </div>
 
-      {/* --- BOTÓN SUBMIT --- */}
       <button
         type="submit"
         disabled={isSubmitting}

@@ -3,9 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Calendar, Users, Search, ArrowRight, Star, Wifi, Coffee, Waves, Sparkles } from 'lucide-react';
 
-// --- COMPONENTE TARJETA DE HABITACIÓN ---
-const RoomCard = ({ room }) => (
-    <Link to="/rooms" className="block group relative overflow-hidden rounded-xl h-[450px] cursor-pointer border border-white/5 hover:border-[#C5A572]/30 transition-colors">
+const RoomCard = ({ room, onReserve }) => (
+    <div className="block group relative overflow-hidden rounded-xl h-[450px] border border-white/5 hover:border-[#C5A572]/30 transition-colors">
         <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-all duration-500 z-10"></div>
         
         <img 
@@ -24,61 +23,102 @@ const RoomCard = ({ room }) => (
                     <p className="text-3xl font-bold text-white">${room.price} <span className="text-sm font-normal text-gray-400">/ noche</span></p>
                 </div>
                 
-                {/* Badge de "Recomendada" si es destacada */}
                 {room.isFeatured && (
                     <div className="absolute top-4 right-4 bg-[#C5A572] text-black text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-lg">
                         Recomendada
                     </div>
                 )}
                 
-                <div className="h-10 w-10 rounded-full border-2 border-[#C5A572] flex items-center justify-center text-[#C5A572] group-hover:bg-[#C5A572] group-hover:text-black transition-all duration-300">
-                    <ArrowRight className="h-5 w-5" />
-                </div>
+                <button 
+                    onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        onReserve(room._id);
+                    }}
+                    className="px-4 py-2 bg-transparent border-2 border-[#C5A572] text-[#C5A572] font-bold text-xs uppercase tracking-widest hover:bg-[#C5A572] hover:text-black transition-all duration-300 cursor-pointer"
+                >
+                    Reservar
+                </button>
             </div>
         </div>
-    </Link>
+    </div>
 );
 
-// --- WIDGET DE RESERVAS (Estético por ahora) ---
+// --- WIDGET DE RESERVAS REPARADO ---
 const BookingWidget = () => {
   const navigate = useNavigate();
-  const inputStyles = "w-full bg-transparent border-b border-gray-500 text-white placeholder-gray-400 focus:outline-none focus:border-[#C5A572] py-2 transition-colors text-sm sm:text-base";
+  // 1. Agregamos estados para guardar las fechas que elige el usuario
+  const [checkIn, setCheckIn] = useState('');
+  const [checkOut, setCheckOut] = useState('');
+  const [guests, setGuests] = useState('2 Personas');
+
+  // 2. z-50 hace que los inputs estén por encima de todo y se puedan clickear
+  const inputStyles = "w-full bg-transparent border-b border-gray-500 text-white placeholder-gray-400 focus:outline-none focus:border-[#C5A572] py-2 transition-colors text-sm sm:text-base relative z-50";
   const labelStyles = "block text-[#C5A572] text-xs font-bold uppercase tracking-widest mb-1";
 
   const handleSearch = (e) => {
     e.preventDefault();
-    navigate('/rooms');
+    
+    // Validaciones básicas de fechas
+    if (checkIn && checkOut && new Date(checkIn) >= new Date(checkOut)) {
+        alert("La fecha de salida debe ser posterior a la de llegada.");
+        return;
+    }
+
+    // 3. Enviamos las fechas ocultas en el 'estado' de la navegación hacia la ruta /rooms
+    navigate('/rooms', { state: { checkIn, checkOut, guests } });
   };
+
+  // Para bloquear fechas pasadas en el calendario
+  const today = new Date().toISOString().split('T')[0];
 
   return (
     <div className="bg-black/60 backdrop-blur-xl p-6 md:p-8 rounded-2xl border border-white/10 shadow-2xl max-w-4xl mx-auto mt-10 transform hover:scale-[1.01] transition-all duration-500 relative z-20">
       <form onSubmit={handleSearch} className="grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
-        <div className="relative group text-left">
+        <div className="relative group text-left z-50">
             <label className={labelStyles}>Llegada</label>
             <div className="flex items-center">
-                <Calendar className="h-5 w-5 text-gray-400 mr-2 group-focus-within:text-[#C5A572] transition-colors" />
-                <input type="date" className={inputStyles} />
+                <Calendar className="h-5 w-5 text-gray-400 mr-2" />
+                <input 
+                  type="date" 
+                  min={today}
+                  value={checkIn}
+                  onChange={(e) => setCheckIn(e.target.value)}
+                  className={inputStyles} 
+                  style={{ colorScheme: 'dark' }} // Para que el calendario se vea bien en fondo negro
+                />
             </div>
         </div>
-        <div className="relative group text-left">
+        <div className="relative group text-left z-50">
             <label className={labelStyles}>Salida</label>
             <div className="flex items-center">
-                <Calendar className="h-5 w-5 text-gray-400 mr-2 group-focus-within:text-[#C5A572] transition-colors" />
-                <input type="date" className={inputStyles} />
+                <Calendar className="h-5 w-5 text-gray-400 mr-2" />
+                <input 
+                  type="date" 
+                  min={checkIn || today}
+                  value={checkOut}
+                  onChange={(e) => setCheckOut(e.target.value)}
+                  className={inputStyles} 
+                  style={{ colorScheme: 'dark' }}
+                />
             </div>
         </div>
-        <div className="relative group text-left">
+        <div className="relative group text-left z-50">
              <label className={labelStyles}>Huéspedes</label>
              <div className="flex items-center">
-                <Users className="h-5 w-5 text-gray-400 mr-2 group-focus-within:text-[#C5A572] transition-colors" />
-                <select className={`${inputStyles} appearance-none bg-no-repeat`}>
+                <Users className="h-5 w-5 text-gray-400 mr-2" />
+                <select 
+                  value={guests}
+                  onChange={(e) => setGuests(e.target.value)}
+                  className={`${inputStyles} appearance-none bg-no-repeat cursor-pointer`}
+                >
                     <option className="bg-gray-900">2 Personas</option>
                     <option className="bg-gray-900">1 Persona</option>
                     <option className="bg-gray-900">4 Personas</option>
                 </select>
              </div>
         </div>
-        <button type="submit" className="w-full h-12 bg-gradient-to-r from-[#C5A572] to-[#b08d4e] hover:from-[#b08d4e] hover:to-[#C5A572] text-black font-bold uppercase tracking-widest rounded-md shadow-lg transition-all flex items-center justify-center space-x-2">
+        <button type="submit" className="w-full h-12 bg-gradient-to-r from-[#C5A572] to-[#b08d4e] hover:from-[#b08d4e] hover:to-[#C5A572] text-black font-bold uppercase tracking-widest rounded-md shadow-lg transition-all flex items-center justify-center space-x-2 relative z-50 cursor-pointer">
             <Search className="h-5 w-5" />
             <span>Buscar</span>
         </button>
@@ -87,9 +127,9 @@ const BookingWidget = () => {
   );
 };
 
-// --- HOME PRINCIPAL ---
 function Home() {
   const [featuredRooms, setFeaturedRooms] = useState([]);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchRooms = async () => {
@@ -97,20 +137,13 @@ function Home() {
             const res = await axios.get('http://localhost:4000/api/v1/rooms');
             if (res.data.ok) {
                 const allRooms = res.data.data;
-                
-                // 1. Filtrar las marcadas como Destacadas (isFeatured: true)
                 let selected = allRooms.filter(r => r.isFeatured);
-
-                // 2. Si hay menos de 3 destacadas, rellenar con las no destacadas
                 if (selected.length < 3) {
                     const others = allRooms.filter(r => !r.isFeatured);
-                    // Agregamos las que faltan hasta llegar a 3 (o el total que haya)
                     const needed = 3 - selected.length;
                     const filler = others.slice(0, needed);
                     selected = [...selected, ...filler];
                 }
-
-                // 3. Cortar para mostrar máximo 3 tarjetas
                 setFeaturedRooms(selected.slice(0, 3));
             }
         } catch (error) {
@@ -120,10 +153,28 @@ function Home() {
     fetchRooms();
   }, []);
 
+  const handleReserveClick = (roomId) => {
+    let token = localStorage.getItem('token');
+    if (!token) {
+       const userStr = localStorage.getItem('user');
+       if (userStr) {
+         try {
+           const userObj = JSON.parse(userStr);
+           token = userObj.token;
+         } catch (e) {}
+       }
+    }
+
+    if (!token) {
+      alert("¡Espera! Para poder reservar necesitas iniciar sesión o registrarte.");
+      navigate('/login', { state: { returnTo: `/room/${roomId}` } }); 
+    } else {
+      navigate(`/room/${roomId}`);
+    }
+  };
+
   return (
     <div className="bg-black min-h-screen">
-      
-      {/* 1. HERO SECTION */}
       <section className="relative h-screen flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img src="https://images.pexels.com/photos/261102/pexels-photo-261102.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" alt="Hotel View" className="w-full h-full object-cover opacity-60" />
@@ -141,7 +192,6 @@ function Home() {
         </div>
       </section>
 
-      {/* 2. EXPERIENCIAS */}
       <section className="relative py-20 md:py-32 overflow-hidden bg-black">
         <div className="container mx-auto px-4 relative z-10">
              <div className="text-center mb-16">
@@ -167,7 +217,6 @@ function Home() {
           </div>
       </section>
 
-      {/* 3. SUITES (DINÁMICO) */}
       <section className="relative py-20 md:py-32 bg-zinc-900/30">
         <div className="container mx-auto px-4 relative z-10">
              <div className="flex flex-col md:flex-row justify-between items-end mb-12">
@@ -181,13 +230,15 @@ function Home() {
              </div>
 
              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                 {/* SI HAY DATOS, LOS MOSTRAMOS */}
                  {featuredRooms.length > 0 ? (
                      featuredRooms.map(room => (
-                         <RoomCard key={room._id} room={room} />
+                         <RoomCard 
+                            key={room._id} 
+                            room={room} 
+                            onReserve={handleReserveClick} 
+                         />
                      ))
                  ) : (
-                     // LOADING O PLACEHOLDER
                      <div className="col-span-3 text-center py-10">
                         <p className="text-gray-500">Cargando habitaciones exclusivas...</p>
                      </div>
@@ -202,7 +253,6 @@ function Home() {
           </div>
       </section>
 
-      {/* 4. CALL TO ACTION */}
       <section className="relative py-24 flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 z-0">
              <img src="https://images.unsplash.com/photo-1578683010236-d716f9a3f461?q=80&w=2070&auto=format&fit=crop" alt="Atmosphere" className="w-full h-full object-cover opacity-50" />
@@ -218,7 +268,6 @@ function Home() {
             </Link>
         </div>
       </section>
-
     </div>
   );
 }

@@ -11,11 +11,19 @@ function Login() {
     console.log("Login Exitoso:", userData);
     setError(null);
     
-    // 1. Guardamos al usuario en memoria
-    localStorage.setItem("user", JSON.stringify(userData));
+    // 1. GUARDAMOS EL TOKEN INDEPENDIENTEMENTE (LA SOLUCIÓN AL ERROR 401)
+    if (userData.token) {
+      localStorage.setItem("token", userData.token);
+    }
 
-    // 2. LÓGICA DE REDIRECCIÓN INTELIGENTE
-    if (userData.role === 'admin') {
+    // 2. Guardamos los datos del usuario en memoria
+    // Si tu backend envía los datos del usuario dentro de "user", guardamos eso, si no, guardamos todo.
+    const userToSave = userData.user ? userData.user : userData;
+    localStorage.setItem("user", JSON.stringify(userToSave));
+
+    // 3. LÓGICA DE REDIRECCIÓN INTELIGENTE
+    const userRole = userToSave.role || userData.role;
+    if (userRole === 'admin') {
       // Si es Admin (o Super Admin), lo mandamos al Dashboard
       navigate("/admin/dashboard"); 
     } else {
@@ -29,7 +37,6 @@ function Login() {
   };
 
   return (
-    // ... (El resto de tu diseño visual se mantiene IGUAL, no lo toques)
     <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4 sm:px-6 lg:px-8 pt-25 pb-4 md:pt-25 md:py-12 transition-colors duration-300">
       <div className="max-w-md w-full space-y-8 bg-white dark:bg-black p-6 md:p-8 rounded-xl shadow-[0_0_40px_rgba(0,0,0,0.1)] dark:shadow-[0_0_40px_rgba(197,165,114,0.15)] border border-gray-100 dark:border-[#C5A572]/30">
         
