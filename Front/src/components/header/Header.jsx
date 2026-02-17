@@ -20,15 +20,19 @@ const Header = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // 2. Detectar Usuario (Sesión)
+
+  // 2. Detectar Usuario y Token (Sesión)
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
-    if (storedUser) {
+    const storedToken = localStorage.getItem("token"); // Importante buscar el token
+
+    if (storedUser && storedToken) {
       try {
         setUser(JSON.parse(storedUser));
       } catch (error) {
         console.error("Error lectura usuario:", error);
         localStorage.removeItem("user");
+        localStorage.removeItem("token");
       }
     } else {
         setUser(null);

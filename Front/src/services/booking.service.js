@@ -28,11 +28,20 @@ const getConfig = () => {
 
 // 1. Crear una nueva reserva
 export const createBookingService = async (bookingData) => {
+  // Obtenemos el token del localStorage
+  const token = localStorage.getItem('token');
+
   try {
-    const response = await axios.post(`${API_URL}/`, bookingData, getConfig());
+    const response = await axios.post(`${API_URL}/`, bookingData, {
+      headers: {
+        // Enviamos el token en el formato Bearer que espera tu middleware verifyAuth
+        Authorization: token ? `Bearer ${token}` : '' 
+      },
+      withCredentials: true // Permite el envío de cookies si tu backend las usa
+    });
     return response.data;
   } catch (error) {
-    throw error.response?.data || { message: "Error al crear la reserva" };
+    throw error.response?.data || { message: "Error al procesar la reserva" };
   }
 };
 
