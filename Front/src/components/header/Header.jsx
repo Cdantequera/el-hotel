@@ -4,6 +4,8 @@ import { Menu, X, LogOut, User } from 'lucide-react';
 import axios from 'axios';
 import logoHotel from '../../assets/logo-braul.png'; 
 
+const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:4000';
+
 const Header = () => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -11,7 +13,6 @@ const Header = () => {
   const [user, setUser] = useState(null);
   const [scrolled, setScrolled] = useState(false);
 
-  // 1. Detectar Scroll (Efecto Transparencia -> Negro)
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 50);
@@ -20,15 +21,17 @@ const Header = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // 2. Detectar Usuario (Sesión)
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
-    if (storedUser) {
+    const storedToken = localStorage.getItem("token"); 
+
+    if (storedUser && storedToken) {
       try {
         setUser(JSON.parse(storedUser));
       } catch (error) {
         console.error("Error lectura usuario:", error);
         localStorage.removeItem("user");
+        localStorage.removeItem("token");
       }
     } else {
         setUser(null);
@@ -37,34 +40,28 @@ const Header = () => {
 
   const handleLogout = async () => {
     try {
-      // 1. Buscamos el token
       const token = localStorage.getItem('token');
       
-      // 2. Configuramos la petición para enviar la credencial
       const config = {
         headers: {
           Authorization: token ? `Bearer ${token}` : ''
         },
-        withCredentials: true // Clave para las cookies
+        withCredentials: true 
       };
 
-      // 3. Enviamos la petición con la configuración
-      await axios.post("http://localhost:4000/api/v1/auth/logout", {}, config);
+      await axios.post(`${backendUrl}/api/v1/auth/logout`, {}, config);
     } catch (error) {
       console.error("Error logout:", error);
     } finally {
-      // 4. Limpiamos TODA la memoria local
       localStorage.removeItem("user");
-      localStorage.removeItem("token"); // ¡Súper importante borrar este también!
+      localStorage.removeItem("token"); 
       
-      // 5. Reseteamos la vista
       setUser(null);
       navigate("/login");
       setIsOpen(false);
     }
   };
 
-  // Enlaces públicos básicos
   const navItems = [
     { name: 'Inicio', path: '/' },
     { name: 'Habitaciones', path: '/rooms' },   
@@ -83,7 +80,6 @@ const Header = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center">
           
-          {/* --- LOGO --- */}
           <Link to="/" className="flex items-center space-x-4 group">
             <div className={`relative rounded-full border-2 border-[#C5A572] shadow-[0_0_20px_rgba(197,165,114,0.3)] transition-all duration-500 flex items-center justify-center bg-black/50 ${scrolled ? 'h-12 w-12' : 'h-16 w-16'}`}>
                <img 
@@ -103,9 +99,7 @@ const Header = () => {
             </div>
           </Link>
 
-          {/* --- MENÚ ESCRITORIO --- */}
           <nav className="hidden md:flex items-center space-x-8">
-            {/* Enlaces Públicos */}
             {navItems.map((item) => {
                const isActive = location.pathname === item.path;
                return (
@@ -115,7 +109,6 @@ const Header = () => {
               </Link>
             )})}
             
-            {/* ENLACE MIS RESERVAS (Solo si está logueado) */}
             {user && (
               <Link 
                 to="/my-bookings" 
@@ -126,7 +119,6 @@ const Header = () => {
               </Link>
             )}
 
-            {/* SECCIÓN USUARIO / LOGIN */}
             <div className="pl-6 border-l border-gray-500/50 flex items-center space-x-4">
               {user ? (
                 <div className="flex items-center space-x-4">
@@ -150,7 +142,6 @@ const Header = () => {
             </div>
           </nav>
 
-          {/* --- BOTÓN MENÚ MÓVIL --- */}
           <div className="md:hidden flex items-center">
             <button onClick={() => setIsOpen(!isOpen)} className="text-gray-200 hover:text-[#C5A572] transition-colors p-2 drop-shadow-md">
               {isOpen ? <X className="h-8 w-8" /> : <Menu className="h-8 w-8" />}
@@ -159,12 +150,9 @@ const Header = () => {
         </div>
       </div>
 
-      {/* --- MENÚ DESPLEGABLE MÓVIL --- */}
       {isOpen && (
         <div className="md:hidden absolute top-full left-0 w-full bg-black/95 border-t border-gray-800 shadow-xl backdrop-blur-xl h-screen">
           <div className="px-4 py-8 space-y-6">
-            
-            {/* Links Móviles Públicos */}
             {navItems.map((item) => {
                const isActive = location.pathname === item.path;
                return (
@@ -178,7 +166,6 @@ const Header = () => {
               </Link>
             )})}
 
-            {/* ENLACE MIS RESERVAS MÓVIL (Solo si está logueado) */}
             {user && (
               <Link 
                 to="/my-bookings" 
@@ -189,7 +176,6 @@ const Header = () => {
               </Link>
             )}
 
-            {/* Usuario Móvil */}
             <div className="pt-8 flex flex-col items-center space-y-6">
              {user ? (
                 <>

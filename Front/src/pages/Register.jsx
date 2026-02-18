@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import RegisterForm from "../components/auth/RegisterForm";
+const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:4000';
 
 function Register() {
   const navigate = useNavigate();

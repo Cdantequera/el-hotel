@@ -4,6 +4,8 @@ import { loginSchema } from "../../utils/validationSchema";
 import { Mail, Lock, Loader2 } from "lucide-react"; 
 import axios from "axios";
 
+const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:4000';
+
 const inputClasses = `
   appearance-none relative block w-full px-3 py-3 pl-10 
   border border-gray-300 dark:border-gray-700 
@@ -31,7 +33,7 @@ function LoginForm({ onLogin, onError }) {
 
   const onSubmit = async (data) => {
     try {
-      const response = await axios.post("http://localhost:4000/api/v1/auth/login", {
+      const response = await axios.post(`${backendUrl}/api/v1/auth/login`, {
         email: data.email,
         password: data.password
       }, {
@@ -39,7 +41,6 @@ function LoginForm({ onLogin, onError }) {
       });
 
       if (response.data.ok) {
-        // CORRECCIÓN CRÍTICA: Pasamos response.data completo (que trae .user y .token)
         onLogin(response.data);
       }
 

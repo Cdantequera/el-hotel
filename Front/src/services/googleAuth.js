@@ -1,18 +1,16 @@
-
 import { signInWithPopup, signOut as firebaseSignOut } from "firebase/auth";
 import { auth, googleProvider } from "../config/firebase";
-import axios from "axios"; // Importamos Axios
+import axios from "axios"; 
+
+const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:4000';
 
 class GoogleAuthService {
   
   async loginWithGoogle() {
     try {
-      // 1. Login con Firebase (Google)
       const result = await signInWithPopup(auth, googleProvider);
       const user = result.user;
 
-      // 2. Preparar datos para TU Backend (Node.js)
-      // Separamos nombre y apellido si es posible
       const nameParts = (user.displayName || "").split(" ");
       const firstName = nameParts[0] || "User";
       const lastName = nameParts.slice(1).join(" ") || "Google";
@@ -24,14 +22,11 @@ class GoogleAuthService {
         googleId: user.uid
       };
 
-      // 3. Enviar a TU Backend para obtener la Cookie HTTP-Only
-      // Ajusta la URL si tu backend no está en localhost:4000
-      const response = await axios.post("http://localhost:4000/api/v1/auth/google", backendPayload, {
-        withCredentials: true // ¡MUY IMPORTANTE! Permite recibir y guardar la cookie
+      const response = await axios.post(`${backendUrl}/api/v1/auth/google`, backendPayload, {
+        withCredentials: true 
       });
 
       if (response.data.ok) {
-        // 4. Guardar datos de usuario (sin token) en localStorage para la UI
         const userData = response.data.user;
         localStorage.setItem("user", JSON.stringify(userData));
         return userData;
@@ -40,13 +35,11 @@ class GoogleAuthService {
       }
 
     } catch (error) {
-      // Manejo de errores 
       console.error(error);
       throw new Error(this.getErrorMessage(error.code || "unknown"));
     }
   }
 
-  //metodo para logout de google
   async logout() {
     try {
       if (auth.currentUser) {
@@ -57,8 +50,6 @@ class GoogleAuthService {
     }
   }
 
-
-  // Método para manejar los errores de google
   getErrorMessage(errorCode) {
     switch (errorCode) {
       case "auth/popup-closed-by-user":
@@ -75,7 +66,6 @@ class GoogleAuthService {
   }
 }
 
-//crear una instancia única del servicio
 const googleAuthService = new GoogleAuthService();
 
 export default googleAuthService;

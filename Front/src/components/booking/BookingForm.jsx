@@ -126,7 +126,7 @@ const BookingForm = ({ room, onSubmitBooking }) => {
         {/* Botón Dorado */}
         <button
           type="submit"
-          className="w-full py-4 bg-gradient-to-r from-[#C5A572] to-[#b08d4e] hover:from-[#b08d4e] hover:to-[#C5A572] text-black font-bold uppercase tracking-[0.2em] rounded-sm shadow-lg transition-all hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center text-sm"
+          className="w-full py-4 bg-linear-to-r from-[#C5A572] to-[#b08d4e] hover:from-[#b08d4e] hover:to-[#C5A572] text-black font-bold uppercase tracking-[0.2em] rounded-sm shadow-lg transition-all hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center text-sm"
           disabled={!!error || totalPrice === 0}
         >
           <CheckCircle className="h-5 w-5 mr-2" />
