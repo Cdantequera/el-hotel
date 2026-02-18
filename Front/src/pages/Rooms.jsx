@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Wifi, Tv, Coffee, Wind, Star, Calendar } from 'lucide-react'; // Sumamos el ícono Calendar
-import { useNavigate, useLocation } from 'react-router-dom'; // Importamos useLocation
+import { Wifi, Tv, Coffee, Wind, Star, Calendar } from 'lucide-react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
 
-// Componente individual de habitación (Dinámico)
+const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:4000';
+
 const RoomItem = ({ room, onReserve }) => {
   const icons = [Wifi, Tv, Coffee, Wind];
 
@@ -12,7 +13,7 @@ const RoomItem = ({ room, onReserve }) => {
       <div className="w-full md:w-1/2 relative overflow-hidden">
           <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-all duration-500 z-10"></div>
           <img 
-            src={`http://localhost:4000/uploads/rooms/${room.image}`} 
+            src={`${backendUrl}/uploads/rooms/${room.image}`} 
             alt={room.type} 
             className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700"
             onError={(e) => { e.target.src = "https://via.placeholder.com/600x400?text=Imagen+No+Disponible" }}
@@ -55,22 +56,19 @@ const RoomItem = ({ room, onReserve }) => {
   );
 };
 
-// Componente Principal
 function Rooms() {
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
-  const location = useLocation(); // Leemos de dónde venimos
+  const location = useLocation();
 
-  // Capturamos los datos enviados por el buscador del Home (si existen)
   const searchState = location.state || {};
   const { checkIn, checkOut, guests } = searchState;
 
   useEffect(() => {
     const fetchRooms = async () => {
         try {
-            // Construimos la URL. Si hay fechas, se las mandamos al backend
-            let url = 'http://localhost:4000/api/v1/rooms';
+            let url = `${backendUrl}/api/v1/rooms`;
             if (checkIn && checkOut) {
                 url += `?checkIn=${checkIn}&checkOut=${checkOut}`;
             }
@@ -86,7 +84,7 @@ function Rooms() {
         }
     };
     fetchRooms();
-  }, [checkIn, checkOut]); // Volver a ejecutar si las fechas cambian
+  }, [checkIn, checkOut]);
 
   const handleReserveClick = (roomId) => {
     let token = localStorage.getItem('token');
@@ -96,7 +94,7 @@ function Rooms() {
          try {
            const userObj = JSON.parse(userStr);
            token = userObj.token;
-         } catch (e) {}
+         } catch (error) {(error);}
        }
     }
 
@@ -104,7 +102,6 @@ function Rooms() {
       alert("¡Espera! Para poder reservar necesitas iniciar sesión o registrarte.");
       navigate('/login'); 
     } else {
-      // Navegamos al detalle de la habitación
       navigate(`/room/${roomId}`);
     }
   };
@@ -118,7 +115,6 @@ function Rooms() {
             <p className="text-gray-400 max-w-2xl mx-auto">Diseñadas meticulosamente para ofrecer el máximo confort y privacidad.</p>
         </div>
 
-        {/* --- CARTEL DE BÚSQUEDA ACTIVA --- */}
         {checkIn && checkOut && (
           <div className="bg-[#C5A572]/10 border border-[#C5A572] p-4 rounded-lg max-w-3xl mx-auto mb-12 text-center flex flex-col md:flex-row justify-center items-center gap-3 shadow-[0_0_20px_rgba(197,165,114,0.15)]">
               <Calendar className="text-[#C5A572] h-6 w-6" />
