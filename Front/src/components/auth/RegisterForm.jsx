@@ -2,12 +2,12 @@ import { useState } from 'react';
 import axios from 'axios';
 import { User, Mail, Lock, AlertCircle, Loader2 } from 'lucide-react';
 
+const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:4000';
+
 const RegisterForm = ({ onRegister }) => {
-  // const navigate = useNavigate(); // Ya no necesitamos navegar desde aquí al éxito
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState(null);
   
-  // Estado del formulario
   const [formData, setFormData] = useState({
     name: '',
     surname: '',
@@ -21,7 +21,6 @@ const RegisterForm = ({ onRegister }) => {
       ...formData,
       [e.target.name]: e.target.value
     });
-    // Limpiamos errores al escribir
     if (serverError) setServerError(null);
   };
 
@@ -30,7 +29,6 @@ const RegisterForm = ({ onRegister }) => {
     setLoading(true);
     setServerError(null);
 
-    // 1. Validación Frontend Básica
     if (formData.password !== formData.confirmPassword) {
       setServerError("Las contraseñas no coinciden");
       setLoading(false);
@@ -45,22 +43,17 @@ const RegisterForm = ({ onRegister }) => {
         password: formData.password
       };
 
-      // 2. Petición al Backend
-      const response = await axios.post('http://localhost:4000/api/v1/auth/register', payload);
+      const response = await axios.post(`${backendUrl}/api/v1/auth/register`, payload);
 
       if (response.data.ok) {
-        // --- AQUÍ ESTABA EL PROBLEMA ---
-        // Antes redirigía al login. Ahora solo avisamos al padre.
-        
         if (onRegister) {
-            onRegister(response.data.user); // ¡El padre (Register.jsx) nos llevará a /verify!
+            onRegister(response.data.user); 
         }
       }
 
     } catch (error) {
       console.error("Error de registro:", error);
       
-      // Manejo de errores
       if (error.response && error.response.data) {
         let msg = error.response.data.message || "Error al registrarse";
         if (error.response.data.errors) {
@@ -87,7 +80,6 @@ const RegisterForm = ({ onRegister }) => {
   return (
     <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
       
-      {/* Mensaje de Error */}
       {serverError && (
         <div className="bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 p-4 rounded shadow-sm flex items-center">
             <AlertCircle className="h-5 w-5 text-red-500 mr-2" />
@@ -96,7 +88,6 @@ const RegisterForm = ({ onRegister }) => {
       )}
 
       <div className="space-y-4">
-        {/* Nombre y Apellido */}
         <div className="grid grid-cols-2 gap-4">
             <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -130,7 +121,6 @@ const RegisterForm = ({ onRegister }) => {
             </div>
         </div>
 
-        {/* Email */}
         <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <Mail className="h-5 w-5 text-gray-400" />
@@ -147,7 +137,6 @@ const RegisterForm = ({ onRegister }) => {
             />
         </div>
 
-        {/* Contraseña */}
         <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <Lock className="h-5 w-5 text-gray-400" />
@@ -165,7 +154,6 @@ const RegisterForm = ({ onRegister }) => {
             />
         </div>
 
-        {/* Confirmar Contraseña */}
         <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <Lock className="h-5 w-5 text-[#C5A572]" /> 
@@ -183,7 +171,6 @@ const RegisterForm = ({ onRegister }) => {
         </div>
       </div>
 
-      {/* Botón de Registro */}
       <div>
         <button
           type="submit"

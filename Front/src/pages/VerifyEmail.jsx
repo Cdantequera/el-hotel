@@ -4,11 +4,12 @@ import axios from "axios";
 import { Mail, Key, Loader2, CheckCircle, AlertCircle } from "lucide-react";
 import logoHotel from '../assets/logo-braul.png';
 
+const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:4000';
+
 function VerifyEmail() {
   const navigate = useNavigate();
   const location = useLocation();
   
-  // Intentamos obtener el email si viene desde el Registro
   const initialEmail = location.state?.email || "";
 
   const [formData, setFormData] = useState({
@@ -30,7 +31,7 @@ function VerifyEmail() {
     setMessage(null);
 
     try {
-      const response = await axios.post("http://localhost:4000/api/v1/auth/verify", {
+      const response = await axios.post(`${backendUrl}/api/v1/auth/verify`, {
         email: formData.email,
         code: formData.code
       });
@@ -55,7 +56,6 @@ function VerifyEmail() {
     <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4 transition-colors duration-300">
       <div className="max-w-md w-full space-y-8 bg-white dark:bg-black p-8 rounded-xl shadow-[0_0_40px_rgba(197,165,114,0.15)] border border-gray-100 dark:border-[#C5A572]/30">
         
-        {/* Cabecera */}
         <div className="text-center">
           <div className="h-14 w-14 mx-auto rounded-full border-2 border-[#C5A572] mb-4 shadow-lg overflow-hidden">
              <img src={logoHotel} alt="Logo" className="h-full w-full object-cover scale-110" />
@@ -68,7 +68,6 @@ function VerifyEmail() {
           </p>
         </div>
 
-        {/* Mensajes */}
         {error && (
             <div className="bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 p-4 rounded flex items-center">
                 <AlertCircle className="h-5 w-5 text-red-500 mr-2" />
@@ -83,11 +82,8 @@ function VerifyEmail() {
             </div>
         )}
 
-        {/* Formulario */}
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           <div className="space-y-4">
-            
-            {/* Email */}
             <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                     <Mail className="h-5 w-5 text-gray-400" />
@@ -103,7 +99,6 @@ function VerifyEmail() {
                 />
             </div>
 
-            {/* Código */}
             <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                     <Key className="h-5 w-5 text-[#C5A572]" />
@@ -113,13 +108,12 @@ function VerifyEmail() {
                   type="text"
                   required
                   maxLength={6}
-                  className={`${inputClasses} tracking-[0.5em] font-mono text-center font-bold`} // Estilo especial para código
+                  className={`${inputClasses} tracking-[0.5em] font-mono text-center font-bold`} 
                   placeholder="CÓDIGO"
                   value={formData.code}
                   onChange={handleChange}
                 />
             </div>
-
           </div>
 
           <div>

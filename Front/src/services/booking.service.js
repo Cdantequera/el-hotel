@@ -1,10 +1,9 @@
 import axios from 'axios';
 
-const API_URL = 'http://localhost:4000/api/v1/bookings';
+const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:4000';
+const API_URL = `${backendUrl}/api/v1/bookings`;
 
-// Creamos la configuración global que usaremos en todas las peticiones
 const getConfig = () => {
-  // Buscamos el token en localStorage por si acaso tu sistema usa ambos métodos (Headers y Cookies)
   let token = localStorage.getItem('token');
   if (!token) {
     const userStr = localStorage.getItem('user');
@@ -12,7 +11,7 @@ const getConfig = () => {
       try {
         const userObj = JSON.parse(userStr);
         token = userObj.token || userObj.data?.token;
-      } catch (error) {}
+      } catch (error) {(error)}
     }
   }
 
@@ -20,23 +19,26 @@ const getConfig = () => {
     headers: {
       Authorization: token ? `Bearer ${token}` : ''
     },
-    // ¡ESTA ES LA LÍNEA MÁGICA QUE FALTABA!
-    // Permite que el navegador envíe la cookie de sesión a tu backend
     withCredentials: true 
   };
 };
 
-// 1. Crear una nueva reserva
 export const createBookingService = async (bookingData) => {
+  const token = localStorage.getItem('token');
+
   try {
-    const response = await axios.post(`${API_URL}/`, bookingData, getConfig());
+    const response = await axios.post(`${API_URL}/`, bookingData, {
+      headers: {
+        Authorization: token ? `Bearer ${token}` : '' 
+      },
+      withCredentials: true 
+    });
     return response.data;
   } catch (error) {
-    throw error.response?.data || { message: "Error al crear la reserva" };
+    throw error.response?.data || { message: "Error al procesar la reserva" };
   }
 };
 
-// 2. Obtener las reservas del usuario
 export const getUserBookingsService = async () => {
   try {
     const response = await axios.get(`${API_URL}/my-bookings`, getConfig());
@@ -46,7 +48,6 @@ export const getUserBookingsService = async () => {
   }
 };
 
-// 3. Cancelar una reserva
 export const cancelBookingService = async (bookingId) => {
   try {
     const response = await axios.patch(`${API_URL}/${bookingId}/cancel`, {}, getConfig());
@@ -56,7 +57,6 @@ export const cancelBookingService = async (bookingId) => {
   }
 };
 
-// 4. Reactivar una reserva
 export const reactivateBookingService = async (bookingId) => {
   try {
     const response = await axios.patch(`${API_URL}/${bookingId}/reactivate`, {}, getConfig());
