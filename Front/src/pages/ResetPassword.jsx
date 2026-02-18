@@ -4,8 +4,10 @@ import axios from "axios";
 import { Lock, Loader2, CheckCircle, AlertCircle } from "lucide-react";
 import logoHotel from '../assets/logo-braul.png';
 
+const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:4000';
+
 function ResetPassword() {
-  const { token } = useParams(); // Capturamos el token de la URL
+  const { token } = useParams();
   const navigate = useNavigate();
   
   const [passwords, setPasswords] = useState({ password: "", confirmPassword: "" });
@@ -31,8 +33,7 @@ function ResetPassword() {
     }
 
     try {
-      // Enviamos el token en la URL y la nueva password en el body
-      const response = await axios.post(`http://localhost:4000/api/v1/auth/reset-password/${token}`, {
+      const response = await axios.post(`${backendUrl}/api/v1/auth/reset-password/${token}`, {
         password: passwords.password
       });
       
@@ -88,8 +89,6 @@ function ResetPassword() {
 
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           <div className="space-y-4">
-            
-            {/* Nueva Contraseña */}
             <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                     <Lock className="h-5 w-5 text-gray-400" />
@@ -105,7 +104,6 @@ function ResetPassword() {
                 />
             </div>
 
-            {/* Confirmar Contraseña */}
             <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                     <Lock className="h-5 w-5 text-[#C5A572]" />
@@ -120,7 +118,6 @@ function ResetPassword() {
                   onChange={handleChange}
                 />
             </div>
-
           </div>
 
           <div>

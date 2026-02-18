@@ -3,9 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Calendar, CreditCard, CheckCircle, Clock, XCircle, Loader2 } from 'lucide-react';
 import axios from 'axios';
 import { initMercadoPago, Wallet } from '@mercadopago/sdk-react';
-import { getUserBookingsService, cancelBookingService } from '../services/booking.service'; 
+import { getUserBookingsService } from '../services/booking.service'; 
 
-// 1. Inicializamos con tu Public Key de prueba
+const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:4000';
+
 initMercadoPago('APP_USR-e9eac3e8-d9c6-4088-beff-e585db30a0da', {
   locale: 'es-AR'
 });
@@ -15,7 +16,6 @@ const MyBookings = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   
-  // CORRECCIÓN: Unificamos los estados para evitar el error de duplicidad
   const [preferenceIds, setPreferenceIds] = useState({}); 
   const [payingBookingId, setPayingBookingId] = useState(null);
 
@@ -29,9 +29,9 @@ const MyBookings = () => {
       try {
         const userObj = JSON.parse(userStr);
         return userObj.token || null;
-      } catch (e) { return null; }
+      } catch (error) { console.error(error); }
     }
-    return null;
+    
   };
 
   useEffect(() => {
@@ -47,25 +47,23 @@ const MyBookings = () => {
         if (response.ok) {
           setBookings(response.bookings);
         }
-      } catch (err) {
+      } catch (error) {
         setError('No pudimos cargar tus reservas.');
-        console.error(err);
+        console.error(error);
       } finally {
         setLoading(false);
       }
     };
     fetchBookings();
-  }, [navigate]);
+  }, );
 
-  // --- FUNCIÓN DE PAGO INTEGRADA ---
   const handlePayment = async (booking) => {
     setPayingBookingId(booking._id);
     try {
       const token = getToken();
       
-      // Llamamos a tu backend (Puerto 4000)
       const response = await axios.post(
-        'http://localhost:4000/api/v1/payments/create_preference', 
+        `${backendUrl}/api/v1/payments/create_preference`, 
         { bookingId: booking._id },
         { 
           headers: { Authorization: `Bearer ${token}` },
@@ -74,7 +72,6 @@ const MyBookings = () => {
       );
 
       if (response.data.ok) {
-        // Guardamos el ID de preferencia específico para esta reserva
         setPreferenceIds(prev => ({
           ...prev,
           [booking._id]: response.data.preferenceId
@@ -88,7 +85,6 @@ const MyBookings = () => {
     }
   };
 
-  // ... (Funciones auxiliares formatDate y getStatusBadge se mantienen igual)
   const formatDate = (dateString) => {
     const options = { year: 'numeric', month: 'long', day: 'numeric' };
     return new Date(dateString).toLocaleDateString('es-ES', options);
@@ -119,7 +115,7 @@ const MyBookings = () => {
               
               <div className="w-full md:w-1/3 h-48 md:h-auto relative">
                 <img 
-                  src={`http://localhost:4000/uploads/rooms/${booking.room?.image}`} 
+                  src={`${backendUrl}/uploads/rooms/${booking.room?.image}`} 
                   className="w-full h-full object-cover"
                   onError={(e) => { e.target.src = "https://via.placeholder.com/400x300?text=Habitacion" }}
                 />
@@ -152,7 +148,6 @@ const MyBookings = () => {
                     </div>
 
                     <div className="flex gap-3">
-                      {/* LÓGICA DE BOTÓN DE PAGO DINÁMICA */}
                       {booking.status === 'confirmed' && booking.paymentStatus !== 'paid' && !preferenceIds[booking._id] && (
                         <button 
                           onClick={() => handlePayment(booking)}
@@ -169,7 +164,6 @@ const MyBookings = () => {
                     </div>
                   </div>
 
-                  {/* RENDERIZADO DEL BOTÓN DE MERCADO PAGO */}
                   {preferenceIds[booking._id] && (
                     <div className="mt-4 bg-white/5 p-4 rounded-lg">
                       <Wallet 

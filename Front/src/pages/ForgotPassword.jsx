@@ -2,13 +2,15 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
 import { Mail, ArrowLeft, Loader2, CheckCircle } from "lucide-react";
-import logoHotel from '../assets/logo-braul.png'; // Asegúrate de tener la ruta correcta
+import logoHotel from '../assets/logo-braul.png'; 
+
+const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:4000';
 
 function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState(null); // Para mensaje de éxito
-  const [error, setError] = useState(null);     // Para mensaje de error
+  const [message, setMessage] = useState(null); 
+  const [error, setError] = useState(null);    
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -17,12 +19,11 @@ function ForgotPassword() {
     setMessage(null);
 
     try {
-      // Ajusta la URL si tu puerto es diferente
-      const response = await axios.post("http://localhost:4000/api/v1/auth/forgot-password", { email });
+      const response = await axios.post(`${backendUrl}/api/v1/auth/forgot-password`, { email });
       
       if (response.data.ok) {
         setMessage("Si el correo existe, recibirás las instrucciones en breve.");
-        setEmail(""); // Limpiamos el campo
+        setEmail(""); 
       }
     } catch (err) {
       console.error(err);
@@ -32,14 +33,12 @@ function ForgotPassword() {
     }
   };
 
-  // Estilos de Input (Iguales al Login)
   const inputClasses = "appearance-none relative block w-full px-3 py-3 pl-10 border border-gray-300 dark:border-gray-700 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white bg-white dark:bg-gray-900/50 rounded-md focus:outline-none focus:ring-[#C5A572] focus:border-[#C5A572] focus:z-10 sm:text-sm transition-all duration-300";
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4 transition-colors duration-300">
       <div className="max-w-md w-full space-y-8 bg-white dark:bg-black p-8 rounded-xl shadow-[0_0_40px_rgba(197,165,114,0.15)] border border-gray-100 dark:border-[#C5A572]/30">
         
-        {/* Cabecera */}
         <div className="text-center">
           <div className="h-14 w-14 mx-auto rounded-full border-2 border-[#C5A572] mb-4 shadow-lg overflow-hidden">
              <img src={logoHotel} alt="Logo" className="h-full w-full object-cover scale-110" />
@@ -52,7 +51,6 @@ function ForgotPassword() {
           </p>
         </div>
 
-        {/* Mensajes de Estado */}
         {error && (
             <div className="bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 p-4 rounded">
                 <p className="text-sm text-red-700 dark:text-red-400 text-center">{error}</p>
@@ -66,7 +64,6 @@ function ForgotPassword() {
             </div>
         )}
 
-        {/* Formulario */}
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           <div className="rounded-md shadow-sm -space-y-px">
             <div className="relative">
@@ -97,7 +94,6 @@ function ForgotPassword() {
           </div>
         </form>
 
-        {/* Volver al Login */}
         <div className="text-center mt-4">
             <Link to="/login" className="inline-flex items-center text-sm font-medium text-gray-500 hover:text-[#C5A572] dark:text-gray-400 transition-colors">
                 <ArrowLeft className="h-4 w-4 mr-2" /> Volver al inicio de sesión

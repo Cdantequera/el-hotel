@@ -8,13 +8,13 @@ const RoomCard = ({ room, onReserve }) => (
         <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-all duration-500 z-10"></div>
         
         <img 
-            src={`http://localhost:4000/uploads/rooms/${room.image}`} 
+            src={`${import.meta.env.VITE_BACKEND_URL || 'http://localhost:4000'}/uploads/rooms/${room.image}`} 
             alt={room.type} 
             className="absolute inset-0 w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700 ease-in-out" 
             onError={(e) => { e.target.src = "https://via.placeholder.com/400x300?text=Imagen+No+Disponible" }}
         />
         
-        <div className="absolute bottom-0 left-0 w-full p-6 z-20 bg-gradient-to-t from-black via-black/80 to-transparent">
+        <div className="absolute bottom-0 left-0 w-full p-6 z-20 bg-linear-to-t from-black via-black/80 to-transparent">
             <h3 className="text-2xl font-serif font-bold text-white mb-2">{room.type}</h3>
             <p className="text-gray-300 text-sm mb-4 line-clamp-2">{room.description}</p>
             <div className="flex justify-between items-end">
@@ -118,7 +118,7 @@ const BookingWidget = () => {
                 </select>
              </div>
         </div>
-        <button type="submit" className="w-full h-12 bg-gradient-to-r from-[#C5A572] to-[#b08d4e] hover:from-[#b08d4e] hover:to-[#C5A572] text-black font-bold uppercase tracking-widest rounded-md shadow-lg transition-all flex items-center justify-center space-x-2 relative z-50 cursor-pointer">
+        <button type="submit" className="w-full h-12 bg-linear-to-r from-[#C5A572] to-[#b08d4e] hover:from-[#b08d4e] hover:to-[#C5A572] text-black font-bold uppercase tracking-widest rounded-md shadow-lg transition-all flex items-center justify-center space-x-2 relative z-50 cursor-pointer">
             <Search className="h-5 w-5" />
             <span>Buscar</span>
         </button>
@@ -130,11 +130,12 @@ const BookingWidget = () => {
 function Home() {
   const [featuredRooms, setFeaturedRooms] = useState([]);
   const navigate = useNavigate();
+  const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:4000';
 
   useEffect(() => {
     const fetchRooms = async () => {
         try {
-            const res = await axios.get('http://localhost:4000/api/v1/rooms');
+      const res = await axios.get(`${backendUrl}/api/v1/rooms`);
             if (res.data.ok) {
                 const allRooms = res.data.data;
                 let selected = allRooms.filter(r => r.isFeatured);
@@ -151,23 +152,24 @@ function Home() {
         }
     };
     fetchRooms();
-  }, []);
+  }, );
 
   const handleReserveClick = (roomId) => {
     let token = localStorage.getItem('token');
     if (!token) {
-       const userStr = localStorage.getItem('user');
-       if (userStr) {
-         try {
-           const userObj = JSON.parse(userStr);
-           token = userObj.token;
-         } catch (e) {}
-       }
+      const userStr = localStorage.getItem('user');
+      if (userStr) {
+        try {
+          const userObj = JSON.parse(userStr);
+          token = userObj?.token || null;
+        } catch (error) {(error);}
+
+      }
     }
 
     if (!token) {
       alert("¡Espera! Para poder reservar necesitas iniciar sesión o registrarte.");
-      navigate('/login', { state: { returnTo: `/room/${roomId}` } }); 
+      navigate('/login', { state: { returnTo: `/room/${roomId}` } });
     } else {
       navigate(`/room/${roomId}`);
     }
@@ -178,12 +180,12 @@ function Home() {
       <section className="relative h-screen flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img src="https://images.pexels.com/photos/261102/pexels-photo-261102.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" alt="Hotel View" className="w-full h-full object-cover opacity-60" />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/30 to-black"></div>
+          <div className="absolute inset-0 bg-linear-to-b from-black/20 via-black/30 to-black"></div>
         </div>
         <div className="relative z-10 container mx-auto px-4 text-center pt-20">
           <h5 className="text-[#C5A572] text-sm md:text-base font-bold uppercase tracking-[0.3em] mb-4 drop-shadow-lg">Welcome to the future</h5>
           <h1 className="text-5xl md:text-7xl lg:text-8xl font-serif font-bold text-white mb-6 leading-tight drop-shadow-2xl">
-            HOTEL <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C5A572] to-[#E0C185]">BRA'UL</span>
+            HOTEL <span className="text-transparent bg-clip-text bg-linear-to-r from-[#C5A572] to-[#E0C185]">BRA'UL</span>
           </h1>
           <p className="text-gray-100 text-lg md:text-xl max-w-2xl mx-auto mb-12 leading-relaxed drop-shadow-md font-medium">
             Donde la arquitectura futurista se encuentra con el confort absoluto.
